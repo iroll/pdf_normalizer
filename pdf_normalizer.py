@@ -40,9 +40,6 @@ def normalize_pdf(path):
         # Convert Pixmap to PIL Image for resizing
         img = Image.frombytes("L", [pix.width, pix.height], pix.samples)
         
-        # Store original dimensions before cropping
-        orig_width, orig_height = img.width, img.height
-        
         # Find bounding box of non-white content
         threshold = 220
         bw_img = img.point(lambda p: 255 if p > threshold else 0)
@@ -61,10 +58,10 @@ def normalize_pdf(path):
             content_width, content_height = CONTENT_WIDTH, CONTENT_HEIGHT
 
         # Determine scale
-        orig_aspect = orig_width / orig_height
-        scale = min(content_width / orig_width, content_height / (orig_width / orig_aspect))
+        scale = min(content_width / img.width, content_height / img.height)
         new_width = int(img.width * scale)
         new_height = int(img.height * scale)
+
         img = img.resize((new_width, new_height), Image.LANCZOS)
 
         # Save as JPG in memory
